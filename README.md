@@ -1,20 +1,17 @@
-# Docker Black Belt Checkpoint
+# Docker TP - Black Belt Checkpoint
 
-Complete implementation and reproducible guide for the **Show your Black belt expertise with docker** checkpoint.
+Mes notes et fichiers pour le TP Docker.
 
-## Repository Structure
-
-- `01-docker-basics/` — Docker CLI basics with `nginx:latest`
-- `02-python-dockerfile/` — Custom Python 3.12 Flask image (`my-python-app:v1`)
-- `03-volumes-mysql/` — Persistent MySQL storage using named Docker volumes
-- `04-networking/` — Custom bridge network (`internal-net`) & container-to-container DNS communication
-- `05-docker-compose/` — Multi-container Flask backend + Nginx reverse proxy
+## Structure
+- `01-docker-basics/` : commandes de base avec nginx
+- `02-python-dockerfile/` : image python (`my-python-app:v1`)
+- `03-volumes-mysql/` : persistance MySQL avec volume
+- `04-networking/` : réseau bridge `internal-net`
+- `05-docker-compose/` : backend Flask + reverse proxy Nginx
 
 ---
 
 ## 1. Docker Basics & CLI (`01-docker-basics/`)
-
-Pull `nginx`, run it in detached mode on port `8080:80`, inspect `/usr/share/nginx/html`, restart, and clean up:
 
 ```bash
 docker pull nginx:latest
@@ -31,8 +28,6 @@ docker rmi nginx:latest
 
 ## 2. Docker Images & Dockerfiles (`02-python-dockerfile/`)
 
-Build and run the custom `my-python-app:v1` image based on `python:3.12-slim`:
-
 ```bash
 cd 02-python-dockerfile
 docker build -t my-python-app:v1 .
@@ -46,8 +41,6 @@ docker rm -f python-app
 
 ## 3. Docker Volumes & Storage (`03-volumes-mysql/`)
 
-Persist MySQL data across container recreation using a named volume `mysql-data`:
-
 ```bash
 cd 03-volumes-mysql
 docker volume create mysql-data
@@ -58,11 +51,11 @@ docker run -d --name mysql-tp \
   -v mysql-data:/var/lib/mysql \
   mysql:8.0
 
-# Wait ~20s for MySQL to initialize, then create table & insert data
+# attendre quelques secondes que MySQL démarre
 docker exec -i mysql-tp mysql -uroot -prootpass tp_db < init.sql
 docker exec mysql-tp mysql -uroot -prootpass -e "USE tp_db; SELECT * FROM students;"
 
-# Remove container and recreate with the same volume
+# suppression du conteneur et recréation avec le même volume
 docker rm -f mysql-tp
 docker run -d --name mysql-tp-restored \
   -e MYSQL_ROOT_PASSWORD=rootpass \
@@ -70,15 +63,13 @@ docker run -d --name mysql-tp-restored \
   -v mysql-data:/var/lib/mysql \
   mysql:8.0
 
-# Verify data persisted
+# vérification que les données sont toujours là
 docker exec mysql-tp-restored mysql -uroot -prootpass -e "USE tp_db; SELECT * FROM students;"
 ```
 
 ---
 
 ## 4. Docker Networking (`04-networking/`)
-
-Create a custom bridge network `internal-net` and test container-to-container communication by container name:
 
 ```bash
 docker network create --driver bridge internal-net
@@ -97,36 +88,23 @@ docker network rm internal-net
 
 ## 5. Docker Compose (`05-docker-compose/`)
 
-Run the Flask backend behind an Nginx reverse proxy on a shared bridge network (`app-network`):
-
 ```bash
 cd 05-docker-compose
 cp .env.example .env
 docker compose up -d --build
 ```
 
-Verify in browser or via `curl`:
-
+Tester ensuite :
 ```bash
 curl http://localhost:8080
 curl http://localhost:8080/health
-```
-
-Inspect running services and logs:
-
-```bash
 docker compose ps
 docker compose logs -f
 ```
 
-Stop and clean up:
-
+Pour arrêter :
 ```bash
 docker compose down
 ```
 
-### Base Images Used (Docker Hub)
-- `nginx:latest` & `nginx:1.27-alpine` & `nginx:alpine`
-- `python:3.12-slim`
-- `mysql:8.0`
-- `alpine:latest`
+Images utilisées (Docker Hub) : `nginx:latest`, `nginx:1.27-alpine`, `nginx:alpine`, `python:3.12-slim`, `mysql:8.0`, `alpine:latest`.
