@@ -1,0 +1,11 @@
+CREATE DATABASE IF NOT EXISTS tp_db;
+USE tp_db;
+
+CREATE TABLE IF NOT EXISTS students (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    track VARCHAR(100) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO students (name, track) VALUES ('Nadir', 'DevOps & Cloud');
